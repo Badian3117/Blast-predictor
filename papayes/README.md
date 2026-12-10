@@ -28,7 +28,9 @@ Page à envoyer au vendeur : `https://badian3117.github.io/Blast-predictor/papay
 ## Utilisation
 
 1. **Réglages** : prix du kilo (600 FCFA par défaut), thème clair/sombre, nom du vendeur, numéro WhatsApp qui reçoit le rapport.
-2. **Vente** : taper le nombre de kilos → **Valider** affiche le total → si le client accepte, **Valider la vente** enregistre la vente avec la date et l'heure. Toucher le pavé après le premier appui oblige à revalider le total.
+2. **Vente** : taper le nombre de kilos → **Valider** affiche le total → si le client accepte, **Valider la vente** enregistre la vente avec la date et l'heure.
+   - **Plusieurs pesées** : taper un poids puis **＋ Ajouter une pesée**, recommencer ; le total en kg s'affiche au fur et à mesure. ⌫ sur une pesée vide reprend la précédente, **C** efface tout.
+   - **Monnaie** : après le premier **Valider**, toucher les billets donnés par le client (ils s'additionnent) ou taper le montant : « Monnaie à rendre » s'affiche (ex. 2 kg = 1 200 F, le client donne 2 000 → rendre 800). Facultatif.
 3. **Journal & rapport** : liste des ventes du jour (ou d'une autre date), **Corriger** une quantité ou **annuler** une vente (l'historique de correction est gardé et apparaît dans le rapport), **Envoyer le rapport WhatsApp**, export CSV pour Excel.
 
 ## Points importants

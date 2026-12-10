@@ -67,6 +67,24 @@
   }
   .keypad button:active { background: var(--key-press); }
   .keypad button.fn { font-size: 20px; color: var(--muted); }
+  .keypad button.plus { grid-column: span 2; background: var(--green-2); color: #fff; border-color: var(--green-2); font-size: 22px; }
+  .keypad button.plus:active { filter: brightness(.9); }
+  .parts { font-size: 17px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; word-break: break-word; }
+  .sum { display: none; font-size: 18px; font-weight: 800; margin-top: 2px; color: var(--green-2); }
+  .sum.show { display: block; }
+  .parts:empty { display: none; }
+  .keypad.hide { display: none; }
+  .pay { display: none; margin-top: 10px; text-align: left; }
+  .pay.show { display: block; }
+  .pay .plbl { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .bills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
+  .bills button { padding: 11px 0; border-radius: 10px; border: 1px solid var(--line); background: var(--key); color: var(--text); font-weight: 800; font-size: 15px; cursor: pointer; }
+  .bills button:active { background: var(--key-press); }
+  .pay .row input { font-size: 20px; font-weight: 800; }
+  .pay .row button { flex: 0 0 52px; height: 50px; border-radius: 10px; border: 1px solid var(--line); background: var(--key); color: var(--muted); font-size: 18px; cursor: pointer; }
+  .change { margin-top: 8px; border-radius: 12px; padding: 10px 12px; text-align: center; font-weight: 900; font-size: 22px; display: none; }
+  .change.ok { display: block; background: var(--green-2); color: #fff; }
+  .change.short { display: block; background: var(--red); color: #fff; font-size: 19px; }
   .btn {
     display: block; width: 100%; border: 0; border-radius: 14px; padding: 18px; font-size: 20px; font-weight: 900;
     letter-spacing: .5px; cursor: pointer; text-transform: uppercase;
@@ -142,11 +160,25 @@
   <section class="view active" id="v-sale">
     <div class="today"><span>Aujourd'hui : <b id="tCount">0</b> vente(s) · <b id="tKg">0</b> kg</span><b id="tAmount">0 FCFA</b></div>
     <div class="card display">
-      <div class="lbl">Quantité</div>
+      <div class="lbl" id="kgLbl">Quantité</div>
+      <div class="parts" id="partsLine"></div>
       <div class="kg"><output id="kgOut">0</output><span>kg</span></div>
+      <div class="sum" id="sumLine"></div>
       <div class="total" id="totalBox">
         <div class="calc" id="calcLine"></div>
         <div class="amount" id="amountLine"></div>
+      </div>
+      <div class="pay" id="payBox">
+        <div class="plbl">Le client donne (facultatif)</div>
+        <div class="bills" id="bills">
+          <button data-b="500">500</button><button data-b="1000">1 000</button><button data-b="2000">2 000</button>
+          <button data-b="5000">5 000</button><button data-b="10000">10 000</button>
+        </div>
+        <div class="row">
+          <input type="text" inputmode="numeric" id="received" placeholder="Montant reçu (FCFA)" autocomplete="off" aria-label="Montant reçu">
+          <button id="recClear" aria-label="effacer le montant reçu">✕</button>
+        </div>
+        <div class="change" id="changeLine"></div>
       </div>
     </div>
     <div class="keypad" id="keypad">
@@ -155,6 +187,8 @@
       <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
       <button data-k="," aria-label="virgule">,</button><button data-k="0">0</button>
       <button data-k="back" class="fn" aria-label="effacer">⌫</button>
+      <button data-k="plus" class="plus">＋ Ajouter une pesée</button>
+      <button data-k="clear" class="fn" aria-label="tout effacer">C</button>
     </div>
     <button class="btn btn-validate" id="validateBtn" disabled>Valider</button>
     <button class="btn btn-sec" id="cancelBtn" style="display:none">Annuler / modifier la quantité</button>
@@ -225,7 +259,7 @@
   <div class="sheet">
     <h3 id="editTitle">Corriger la vente</h3>
     <p id="editInfo"></p>
-    <label class="f" for="editKg">Quantité correcte (kg)</label>
+    <label class="f" for="editKg">Quantité correcte (kg) — utilisez + pour plusieurs pesées</label>
     <input type="text" inputmode="decimal" id="editKg" autocomplete="off">
     <div class="hint" id="editPreview"></div>
     <div class="actions" style="margin-top:14px">
@@ -241,7 +275,8 @@
 <script>
 "use strict";
 const STORE = "betterdigs-papayes-v1";
-const MAX_KG = 999.99;
+const MAX_KG = 999.99;      // une pesée
+const MAX_TOTAL = 99999.99; // une vente
 const NATIVE = window.PapayesAndroid || null; // présent dans l'application Android
 
 // ---------- Stockage ----------
@@ -265,6 +300,12 @@ const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDa
 const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const round2 = (x) => Math.round(x * 100) / 100;
 const totalOf = (kg, price) => Math.round(kg * price);
+// « 2,5 + 3 » -> { kg: 5.5, parts: [2.5, 3] } ; NaN si invalide
+function parseSum(str) {
+  const list = String(str).split("+").map((x) => x.trim()).filter((x) => x !== "").map(parseKg);
+  if (!list.length || list.some((x) => !(x > 0) || x > MAX_KG)) return null;
+  return { kg: round2(list.reduce((a, x) => a + x, 0)), parts: list };
+}
 function parseKg(str) {
   const v = parseFloat(String(str).trim().replace(",", "."));
   return Number.isFinite(v) ? round2(v) : NaN;
@@ -295,24 +336,41 @@ function showView(id) {
 }
 
 // ---------- Vente ----------
-let kgStr = "";        // saisie en cours
+let kgStr = "";        // pesée en cours de saisie
+let parts = [];        // pesées déjà ajoutées avec « + »
 let step = "input";    // "input" -> total affiché "confirm"
+let received = 0;      // argent donné par le client (pour la monnaie)
 
-function kgValue() { return kgStr === "" ? 0 : parseKg(kgStr); }
+const entryValue = () => (kgStr === "" ? 0 : parseKg(kgStr) || 0);
+// Toutes les pesées de la vente (celles ajoutées + celle en cours)
+const allParts = () => (entryValue() > 0 ? [...parts, entryValue()] : parts.slice());
+const kgValue = () => round2(allParts().reduce((a, x) => a + x, 0));
+const partsText = (list) => list.map(fmtKg).join(" + ");
 
 function renderSale() {
   $("kgOut").textContent = kgStr === "" ? "0" : kgStr;
+  $("partsLine").textContent = parts.length ? partsText(parts) + " +" : "";
+  $("kgLbl").textContent = parts.length ? `Pesée n°${parts.length + 1}` : "Quantité";
   const kg = kgValue();
+  const sum = $("sumLine");
+  sum.classList.toggle("show", parts.length > 0);
+  sum.textContent = `= ${fmtKg(kg)} kg au total`;
   const box = $("totalBox"), btn = $("validateBtn");
   if (step === "confirm") {
     box.classList.add("show");
-    $("calcLine").textContent = `${fmtKg(kg)} kg × ${fmtF(db.settings.price)} FCFA`;
+    const all = allParts();
+    $("calcLine").textContent = (all.length > 1 ? `(${partsText(all)}) = ` : "") + `${fmtKg(kg)} kg × ${fmtF(db.settings.price)} FCFA`;
     $("amountLine").textContent = `${fmtF(totalOf(kg, db.settings.price))} FCFA`;
+    renderChange();
+    $("keypad").classList.add("hide");
     btn.textContent = "Valider la vente";
     btn.className = "btn btn-confirm";
     $("cancelBtn").style.display = "block";
   } else {
     box.classList.remove("show");
+    $("payBox").classList.remove("show");
+    $("keypad").classList.remove("hide");
+    received = 0; $("received").value = "";
     btn.textContent = "Valider";
     btn.className = "btn btn-validate";
     $("cancelBtn").style.display = "none";
@@ -331,8 +389,17 @@ function renderToday() {
 $("keypad").addEventListener("click", (e) => {
   const k = e.target.closest("button")?.dataset.k;
   if (!k) return;
+  if (k === "plus") {
+    if (!(entryValue() > 0)) { toast("Tapez d'abord le poids de la pesée"); return; }
+    if (round2(kgValue()) > MAX_TOTAL) { toast("Total trop élevé"); return; }
+    parts.push(entryValue()); kgStr = ""; step = "input"; renderSale(); return;
+  }
+  if (k === "clear") { kgStr = ""; parts = []; step = "input"; renderSale(); return; }
   let next = kgStr;
-  if (k === "back") next = next.slice(0, -1);
+  if (k === "back" && next === "" && parts.length) {
+    // ⌫ sur une pesée vide : reprend la pesée précédente pour la modifier
+    next = fmtKg(parts.pop());
+  } else if (k === "back") next = next.slice(0, -1);
   else if (k === ",") { if (!next.includes(",")) next = (next || "0") + ","; }
   else {
     if (next === "0") next = "";
@@ -358,11 +425,38 @@ $("validateBtn").addEventListener("click", () => {
     no: db.nextNo++, ts: now.toISOString(), day: dayKey(now),
     kg, price, total: totalOf(kg, price), edits: [], void: false,
   };
+  const all = allParts();
+  if (all.length > 1) sale.parts = all;
+  if (received > 0) { sale.received = received; sale.change = Math.max(0, received - sale.total); }
   db.sales.push(sale); save();
-  kgStr = ""; step = "input"; renderSale();
-  toast(`✔ Vente enregistrée à ${hhmm(now)} — ${fmtF(sale.total)} FCFA`);
+  kgStr = ""; parts = []; step = "input"; renderSale();
+  toast(`✔ Vente enregistrée à ${hhmm(now)} — ${fmtF(sale.total)} FCFA` + (sale.received ? ` · rendu ${fmtF(sale.change)} F` : ""));
   if (navigator.vibrate) navigator.vibrate(60);
 });
+
+// ---------- Monnaie à rendre ----------
+function renderChange() {
+  $("payBox").classList.add("show");
+  const total = totalOf(kgValue(), db.settings.price);
+  const el = $("changeLine");
+  if (!received) { el.className = "change"; el.textContent = ""; return; }
+  const diff = received - total;
+  if (diff >= 0) { el.className = "change ok"; el.textContent = `Monnaie à rendre : ${fmtF(diff)} FCFA`; }
+  else { el.className = "change short"; el.textContent = `Il manque ${fmtF(-diff)} FCFA`; }
+}
+// Chaque billet touché s'ajoute (ex. 2 000 + 1 000 = 3 000)
+$("bills").addEventListener("click", (e) => {
+  const b = e.target.closest("button")?.dataset.b;
+  if (!b) return;
+  received += Number(b);
+  $("received").value = fmtF(received);
+  renderChange();
+});
+$("received").addEventListener("input", () => {
+  received = parseInt($("received").value.replace(/\D/g, ""), 10) || 0;
+  renderChange();
+});
+$("recClear").addEventListener("click", () => { received = 0; $("received").value = ""; renderChange(); });
 
 $("cancelBtn").addEventListener("click", () => { step = "input"; renderSale(); });
 
@@ -396,7 +490,7 @@ function renderLog() {
     if (sale.void) tags += '<span class="tag del">annulée</span>';
     el.innerHTML = `
       <div class="n">#${list.length - i}</div>
-      <div class="info"><b>${fmtKg(sale.kg)} kg</b>${tags}<small>${t} · ${fmtF(sale.price)} F/kg</small></div>
+      <div class="info"><b>${fmtKg(sale.kg)} kg</b>${tags}<small>${t} · ${fmtF(sale.price)} F/kg${sale.parts ? " · " + partsText(sale.parts) : ""}</small></div>
       <div class="tot">${fmtF(sale.total)} F</div>
       <button class="edit-btn">${sale.void ? "Rétablir" : "Corriger"}</button>`;
     el.querySelector(".edit-btn").addEventListener("click", () => sale.void ? restoreSale(sale) : openEdit(sale, list.length - i));
@@ -411,25 +505,29 @@ function openEdit(sale, n) {
   editing = sale;
   $("editTitle").textContent = `Corriger la vente #${n}`;
   $("editInfo").textContent = `Enregistrée à ${hhmm(new Date(sale.ts))} : ${fmtKg(sale.kg)} kg × ${fmtF(sale.price)} FCFA = ${fmtF(sale.total)} FCFA`;
-  $("editKg").value = fmtKg(sale.kg);
+  $("editKg").value = sale.parts ? partsText(sale.parts) : fmtKg(sale.kg);
   editPreview();
   $("editModal").classList.add("show");
 }
 function editPreview() {
-  const kg = parseKg($("editKg").value);
-  const ok = kg > 0 && kg <= MAX_KG;
-  $("editPreview").textContent = ok ? `Nouveau total : ${fmtF(totalOf(kg, editing.price))} FCFA` : "Entrez une quantité valide.";
-  $("editSave").disabled = !ok || kg === editing.kg;
+  const r = parseSum($("editKg").value);
+  const ok = !!r && r.kg <= MAX_TOTAL;
+  $("editPreview").textContent = ok
+    ? (r.parts.length > 1 ? `= ${fmtKg(r.kg)} kg · ` : "") + `Nouveau total : ${fmtF(totalOf(r.kg, editing.price))} FCFA`
+    : "Entrez une quantité valide (ex. 2,5 ou 2,5 + 3).";
+  $("editSave").disabled = !ok || r.kg === editing.kg;
 }
 $("editKg").addEventListener("input", editPreview);
 const closeEdit = () => { $("editModal").classList.remove("show"); editing = null; };
 $("editClose").addEventListener("click", closeEdit);
 $("editModal").addEventListener("click", (e) => { if (e.target.id === "editModal") closeEdit(); });
 $("editSave").addEventListener("click", () => {
-  const kg = parseKg($("editKg").value);
-  if (!(kg > 0) || kg > MAX_KG) return;
+  const r = parseSum($("editKg").value);
+  if (!r || r.kg > MAX_TOTAL) return;
+  const kg = r.kg;
   editing.edits.push({ type: "kg", at: new Date().toISOString(), from: editing.kg, to: kg });
   editing.kg = kg; editing.total = totalOf(kg, editing.price);
+  if (r.parts.length > 1) editing.parts = r.parts; else delete editing.parts;
   save(); closeEdit(); renderLog(); renderToday();
   toast("Correction enregistrée");
 });
@@ -478,7 +576,7 @@ function buildReport(day) {
   if (list.length) {
     L.push("", "Détail :");
     list.forEach((x, i) => {
-      let line = `${i + 1}. ${hhmm(new Date(x.ts))} — ${fmtKg(x.kg)} kg — ${fmtF(x.total)} F`;
+      let line = `${i + 1}. ${hhmm(new Date(x.ts))} — ${fmtKg(x.kg)} kg${x.parts ? ` (${partsText(x.parts)})` : ""} — ${fmtF(x.total)} F`;
       const fixes = x.edits.filter((e) => e.type === "kg");
       if (fixes.length) line += ` (corrigé : ${fmtKg(fixes[0].from)} → ${fmtKg(x.kg)} kg)`;
       if (x.void) line = `~${line}~ ANNULÉE`;
@@ -525,12 +623,13 @@ $("csvBtn").addEventListener("click", () => {
   const day = $("logDate").value || dayKey(new Date());
   const list = salesOfDay(day);
   if (!list.length) { toast("Aucune vente ce jour-là"); return; }
-  const rows = [["N°", "Date", "Heure", "Quantité (kg)", "Prix (FCFA/kg)", "Total (FCFA)", "Statut", "Corrections"]];
+  const rows = [["N°", "Date", "Heure", "Quantité (kg)", "Prix (FCFA/kg)", "Total (FCFA)", "Statut", "Pesées", "Corrections"]];
   list.forEach((x, i) => {
     const d = new Date(x.ts);
     rows.push([
       i + 1, d.toLocaleDateString("fr-FR"), hhmm(d), String(x.kg).replace(".", ","), x.price, x.total,
       x.void ? "Annulée" : "Valide",
+      x.parts ? x.parts.map((v) => String(v).replace(".", ",")).join(" + ") : "",
       x.edits.filter((e) => e.type === "kg").map((e) => `${String(e.from).replace(".", ",")} -> ${String(e.to).replace(".", ",")} kg`).join(" | "),
     ]);
   });

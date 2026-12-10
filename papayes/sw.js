@@ -1,5 +1,5 @@
 // Vente Papayes service worker: the app works offline after the first visit.
-const VERSION = "papayes-v2";
+const VERSION = "papayes-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
