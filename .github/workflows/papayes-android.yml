@@ -1,0 +1,59 @@
+name: Papayes (Android)
+
+on:
+  push:
+    paths:
+      - "papayes/**"
+      - ".github/workflows/papayes-android.yml"
+  pull_request:
+    paths:
+      - "papayes/**"
+      - ".github/workflows/papayes-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: papayes/android
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/papayes.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: papayes-apk
+          path: ${{ runner.temp }}/papayes.apk
+          if-no-files-found: error
+
+      # On main, replace the "papayes-android" release so the download link never changes:
+      # https://github.com/<owner>/<repo>/releases/download/papayes-android/papayes.apk
+      - name: Publish download link (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete papayes-android --cleanup-tag --yes || true
+          gh release create papayes-android "$RUNNER_TEMP/papayes.apk" \
+            --target "${{ github.sha }}" \
+            --latest=false \
+            --title "Papayes pour Android (version 1.0.${VERSION_CODE})" \
+            --notes "Application de vente de papayes — Ferme Betterdigs. Téléchargez papayes.apk sur le téléphone Android et ouvrez-le pour l'installer. Une nouvelle version s'installe par-dessus l'ancienne sans perdre les ventes."

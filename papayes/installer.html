@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer Papayes — Ferme Betterdigs</title>
+<meta name="theme-color" content="#005C34">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #F4F6F2; color: #14201A; max-width: 560px; margin: 0 auto; }
+  header { background: #005C34; color: #fff; padding: 22px 18px; display: flex; gap: 14px; align-items: center; }
+  header img { width: 64px; height: 64px; border-radius: 14px; }
+  header h1 { font-size: 20px; } header p { opacity: .85; font-size: 14px; }
+  section { background: #fff; border: 1px solid #DCE3DD; border-radius: 14px; margin: 14px; padding: 16px; }
+  h2 { font-size: 18px; margin-bottom: 10px; }
+  ol { padding-left: 20px; line-height: 1.6; } li { margin-bottom: 6px; }
+  .btn { display: block; text-align: center; text-decoration: none; font-weight: 900; font-size: 17px; border-radius: 12px; padding: 16px; margin: 12px 0 4px; }
+  .gold { background: #F5B301; color: #1a1a1a; } .green { background: #0B7A47; color: #fff; }
+  .note { font-size: 13px; color: #5E6B63; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/icon-192.png" alt="">
+  <div><h1>Papayes</h1><p>Caisse de vente — Ferme Betterdigs</p></div>
+</header>
+
+<section id="android">
+  <h2>📱 Android</h2>
+  <a class="btn gold" href="https://github.com/Badian3117/Blast-predictor/releases/download/papayes-android/papayes.apk">Télécharger l'application (APK)</a>
+  <ol>
+    <li>Touchez le bouton ci-dessus, puis ouvrez le fichier <b>papayes.apk</b> téléchargé.</li>
+    <li>Si Android le demande : <b>Paramètres → Autoriser cette source</b>, puis revenez et touchez <b>Installer</b>.</li>
+    <li>Si Play Protect affiche un avertissement : <b>Plus de détails → Installer quand même</b> (l'application n'est pas sur le Play Store, c'est normal).</li>
+    <li>Ouvrez <b>Papayes</b> depuis l'écran d'accueil. Elle fonctionne sans internet.</li>
+  </ol>
+  <p class="note">Mise à jour : téléchargez et installez le nouvel APK par-dessus l'ancien. <b>Ne désinstallez pas</b> l'application : cela effacerait les ventes du téléphone.</p>
+</section>
+
+<section id="iphone">
+  <h2>🍎 iPhone</h2>
+  <a class="btn green" href="./">Ouvrir l'application</a>
+  <ol>
+    <li>Ouvrez cette page dans <b>Safari</b> (pas Chrome, pas WhatsApp).</li>
+    <li>Touchez <b>Ouvrir l'application</b> ci-dessus.</li>
+    <li>Touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut).</li>
+    <li>Choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
+    <li>Ouvrez <b>Papayes</b> depuis l'écran d'accueil une première fois avec internet ; ensuite elle fonctionne hors ligne.</li>
+  </ol>
+  <p class="note">Utilisez toujours l'icône de l'écran d'accueil (pas l'onglet Safari) : les ventes sont enregistrées dans l'application installée.</p>
+</section>
+
+<script>
+  // Met en avant la section correspondant au téléphone.
+  const ua = navigator.userAgent;
+  const id = /iPhone|iPad|iPod/.test(ua) ? "iphone" : /Android/.test(ua) ? "android" : null;
+  if (id) { const s = document.getElementById(id); s.style.border = "2px solid #F5B301"; document.body.insertBefore(s, document.querySelectorAll("section")[0]); }
+</script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vente Papayes — Ferme Betterdigs</title>
+<meta name="theme-color" content="#005C34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Papayes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root {
+    --green: #005C34; --green-2: #0B7A47; --gold: #F5B301; --red: #C0392B;
+    --bg: #F4F6F2; --card: #FFFFFF; --text: #14201A; --muted: #5E6B63; --line: #DCE3DD;
+    --key: #FFFFFF; --key-press: #E6ECE7; --shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0E1512; --card: #17221C; --text: #EEF3EF; --muted: #9AA9A0; --line: #2A3830;
+    --key: #1E2B24; --key-press: #2A3A31; --shadow: none; --green-2: #12A05F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; max-width: 560px; margin: 0 auto;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    background: var(--green); color: #fff; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  header h1 { font-size: 17px; font-weight: 800; letter-spacing: .3px; }
+  header small { display: block; font-size: 12px; opacity: .85; font-weight: 500; }
+  .price-chip { background: var(--gold); color: #1a1a1a; font-weight: 800; border-radius: 999px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+  main { flex: 1; overflow-y: auto; padding: 12px 14px 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-top: 1px solid var(--line); }
+  nav button {
+    background: none; border: 0; color: var(--muted); padding: 10px 4px 12px; font-size: 13px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+  }
+  nav button svg { width: 24px; height: 24px; }
+  nav button.active { color: var(--green-2); }
+  .card { background: var(--card); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); border: 1px solid var(--line); margin-bottom: 12px; }
+
+  /* Vente */
+  .today { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 10px; gap: 8px; }
+  .today b { color: var(--text); }
+  .display { text-align: center; padding: 14px 10px 12px; }
+  .display .lbl { font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+  .display .kg { font-size: 56px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .display .kg span { font-size: 26px; color: var(--muted); font-weight: 700; margin-left: 4px; }
+  .total { display: none; margin-top: 10px; border-radius: 12px; background: var(--gold); color: #1a1a1a; padding: 12px; }
+  .total.show { display: block; }
+  .total .calc { font-size: 14px; font-weight: 600; }
+  .total .amount { font-size: 38px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .keypad button {
+    background: var(--key); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+    font-size: 28px; font-weight: 700; padding: 14px 0; box-shadow: var(--shadow); cursor: pointer; user-select: none;
+  }
+  .keypad button:active { background: var(--key-press); }
+  .keypad button.fn { font-size: 20px; color: var(--muted); }
+  .btn {
+    display: block; width: 100%; border: 0; border-radius: 14px; padding: 18px; font-size: 20px; font-weight: 900;
+    letter-spacing: .5px; cursor: pointer; text-transform: uppercase;
+  }
+  .btn:disabled { opacity: .4; }
+  .btn-validate { background: var(--gold); color: #1a1a1a; }
+  .btn-confirm { background: var(--green-2); color: #fff; }
+  .btn-sec { background: transparent; color: var(--muted); border: 1px solid var(--line); font-size: 15px; padding: 12px; text-transform: none; font-weight: 700; margin-top: 8px; }
+  .btn-wa { background: #25D366; color: #fff; font-size: 17px; }
+  .btn-danger { background: transparent; color: var(--red); border: 1px solid var(--red); font-size: 15px; padding: 12px; text-transform: none; font-weight: 700; }
+
+  /* Journal */
+  .row { display: flex; gap: 8px; align-items: center; }
+  input, select {
+    font: inherit; font-size: 17px; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 11px 12px; width: 100%;
+  }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 12px; }
+  .stats div { background: var(--bg); border-radius: 10px; padding: 8px 4px; }
+  .stats b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .stats small { color: var(--muted); font-size: 12px; }
+  .sale { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .sale:last-child { border-bottom: 0; }
+  .sale .n { color: var(--muted); font-size: 13px; width: 30px; }
+  .sale .info { flex: 1; min-width: 0; }
+  .sale .info b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .sale .info small { display: block; color: var(--muted); font-size: 12px; }
+  .sale .tot { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+  .sale.void .info b, .sale.void .tot { text-decoration: line-through; color: var(--muted); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+  .tag.fix { background: #FFF1C9; color: #7A5600; }
+  .tag.del { background: #F8D7D3; color: #8A2318; }
+  .edit-btn { background: none; border: 1px solid var(--line); color: var(--green-2); border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .empty { text-align: center; color: var(--muted); padding: 24px 0; }
+  .actions { display: grid; gap: 8px; }
+
+  /* Réglages */
+  label.f { display: block; font-size: 14px; font-weight: 700; margin: 12px 0 6px; }
+  label.f:first-child { margin-top: 0; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg button { padding: 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); color: var(--text); font-weight: 700; font-size: 16px; cursor: pointer; }
+  .seg button.on { border-color: var(--green-2); color: var(--green-2); }
+  h2 { font-size: 15px; margin-bottom: 10px; }
+
+  /* Modal + toast */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  .modal.show { display: flex; }
+  .sheet { background: var(--card); width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .sheet h3 { margin-bottom: 4px; }
+  .sheet p { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: var(--green-2); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700;
+    transition: .25s; pointer-events: none; z-index: 20; max-width: 90%; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-height: 680px) {
+    .keypad button { padding: 10px 0; font-size: 24px; }
+    .display .kg { font-size: 44px; }
+    .btn { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>FERME BETTERDIGS</h1><small id="hdrSub">Vente de papayes</small></div>
+  <div class="price-chip" id="priceChip">— FCFA/kg</div>
+</header>
+
+<main>
+  <!-- VENTE -->
+  <section class="view active" id="v-sale">
+    <div class="today"><span>Aujourd'hui : <b id="tCount">0</b> vente(s) · <b id="tKg">0</b> kg</span><b id="tAmount">0 FCFA</b></div>
+    <div class="card display">
+      <div class="lbl">Quantité</div>
+      <div class="kg"><output id="kgOut">0</output><span>kg</span></div>
+      <div class="total" id="totalBox">
+        <div class="calc" id="calcLine"></div>
+        <div class="amount" id="amountLine"></div>
+      </div>
+    </div>
+    <div class="keypad" id="keypad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="," aria-label="virgule">,</button><button data-k="0">0</button>
+      <button data-k="back" class="fn" aria-label="effacer">⌫</button>
+    </div>
+    <button class="btn btn-validate" id="validateBtn" disabled>Valider</button>
+    <button class="btn btn-sec" id="cancelBtn" style="display:none">Annuler / modifier la quantité</button>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="view" id="v-log">
+    <div class="card">
+      <div class="row"><input type="date" id="logDate" aria-label="Date"></div>
+      <div class="stats">
+        <div><b id="sCount">0</b><small>ventes</small></div>
+        <div><b id="sKg">0</b><small>kg</small></div>
+        <div><b id="sAmount">0</b><small>FCFA</small></div>
+      </div>
+    </div>
+    <div class="card actions">
+      <button class="btn btn-wa" id="waBtn">Envoyer le rapport WhatsApp</button>
+      <button class="btn btn-sec" id="csvBtn" style="margin-top:0">Exporter en fichier Excel (CSV)</button>
+    </div>
+    <div class="card" id="saleList"></div>
+  </section>
+
+  <!-- RÉGLAGES -->
+  <section class="view" id="v-settings">
+    <div class="card">
+      <label class="f" for="setPrice">Prix du kilogramme (FCFA)</label>
+      <input type="text" inputmode="numeric" id="setPrice" autocomplete="off">
+      <div class="hint">Le nouveau prix s'applique aux ventes suivantes. Les ventes déjà enregistrées gardent leur prix.</div>
+
+      <label class="f">Thème</label>
+      <div class="seg" id="themeSeg">
+        <button data-theme="light">☀️ Clair</button>
+        <button data-theme="dark">🌙 Sombre</button>
+      </div>
+
+      <label class="f" for="setSeller">Nom du vendeur</label>
+      <input type="text" id="setSeller" placeholder="ex. Moussa" autocomplete="off">
+
+      <label class="f" for="setWa">Numéro WhatsApp qui reçoit le rapport</label>
+      <input type="tel" id="setWa" placeholder="ex. 223 77 19 38 58" autocomplete="off">
+      <div class="hint">Avec l'indicatif (223 pour le Mali). Laisser vide pour choisir le contact à chaque envoi.</div>
+
+      <button class="btn btn-confirm" id="saveSettings" style="margin-top:16px">Enregistrer</button>
+    </div>
+    <div class="card">
+      <h2>Sauvegarde</h2>
+      <div class="hint" style="margin:0 0 10px">Les ventes sont gardées dans ce téléphone. Faites une sauvegarde de temps en temps (fichier à garder ou envoyer).</div>
+      <div class="actions">
+        <button class="btn btn-sec" id="backupBtn" style="margin-top:0">Télécharger une sauvegarde</button>
+        <button class="btn btn-sec" id="restoreBtn" style="margin-top:0">Restaurer une sauvegarde</button>
+        <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-view="v-sale" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Vente</button>
+  <button data-view="v-log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>Journal &amp; rapport</button>
+  <button data-view="v-settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Réglages</button>
+</nav>
+
+<!-- Correction -->
+<div class="modal" id="editModal">
+  <div class="sheet">
+    <h3 id="editTitle">Corriger la vente</h3>
+    <p id="editInfo"></p>
+    <label class="f" for="editKg">Quantité correcte (kg)</label>
+    <input type="text" inputmode="decimal" id="editKg" autocomplete="off">
+    <div class="hint" id="editPreview"></div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn btn-confirm" id="editSave">Enregistrer la correction</button>
+      <button class="btn btn-danger" id="editVoid">Annuler cette vente</button>
+      <button class="btn btn-sec" id="editClose" style="margin-top:0">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const STORE = "betterdigs-papayes-v1";
+const MAX_KG = 999.99;
+const NATIVE = window.PapayesAndroid || null; // présent dans l'application Android
+
+// ---------- Stockage ----------
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE));
+    if (d && d.settings && Array.isArray(d.sales)) return d;
+  } catch (e) {}
+  return { settings: { price: 600, theme: "light", seller: "", wa: "" }, sales: [], nextNo: 1 };
+}
+let db = load();
+function save() { localStorage.setItem(STORE, JSON.stringify(db)); }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+// ---------- Formats ----------
+const sp = (s) => s.replace(/\s/g, " "); // espaces normales (lisibles dans WhatsApp)
+const fmtF = (n) => sp(Math.round(n).toLocaleString("fr-FR"));
+const fmtKg = (n) => sp(n.toLocaleString("fr-FR", { maximumFractionDigits: 2 }));
+const pad = (n) => String(n).padStart(2, "0");
+const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const round2 = (x) => Math.round(x * 100) / 100;
+const totalOf = (kg, price) => Math.round(kg * price);
+function parseKg(str) {
+  const v = parseFloat(String(str).trim().replace(",", "."));
+  return Number.isFinite(v) ? round2(v) : NaN;
+}
+const $ = (id) => document.getElementById(id);
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+// ---------- Thème / en-tête ----------
+function applySettings() {
+  document.documentElement.dataset.theme = db.settings.theme;
+  document.querySelector('meta[name="theme-color"]').content = db.settings.theme === "dark" ? "#0E1512" : "#005C34";
+  $("priceChip").textContent = `${fmtF(db.settings.price)} FCFA/kg`;
+  $("hdrSub").textContent = db.settings.seller ? `Vendeur : ${db.settings.seller}` : "Vente de papayes";
+}
+
+// ---------- Navigation ----------
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => showView(b.dataset.view)));
+function showView(id) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === id));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.view === id));
+  if (id === "v-log") renderLog();
+  if (id === "v-settings") fillSettings(); else applySettings(); // annule un aperçu de thème non enregistré
+  $("v-sale").parentElement.scrollTop = 0;
+}
+
+// ---------- Vente ----------
+let kgStr = "";        // saisie en cours
+let step = "input";    // "input" -> total affiché "confirm"
+
+function kgValue() { return kgStr === "" ? 0 : parseKg(kgStr); }
+
+function renderSale() {
+  $("kgOut").textContent = kgStr === "" ? "0" : kgStr;
+  const kg = kgValue();
+  const box = $("totalBox"), btn = $("validateBtn");
+  if (step === "confirm") {
+    box.classList.add("show");
+    $("calcLine").textContent = `${fmtKg(kg)} kg × ${fmtF(db.settings.price)} FCFA`;
+    $("amountLine").textContent = `${fmtF(totalOf(kg, db.settings.price))} FCFA`;
+    btn.textContent = "Valider la vente";
+    btn.className = "btn btn-confirm";
+    $("cancelBtn").style.display = "block";
+  } else {
+    box.classList.remove("show");
+    btn.textContent = "Valider";
+    btn.className = "btn btn-validate";
+    $("cancelBtn").style.display = "none";
+  }
+  btn.disabled = !(kg > 0);
+  renderToday();
+}
+
+function renderToday() {
+  const s = summary(salesOfDay(dayKey(new Date())));
+  $("tCount").textContent = s.count;
+  $("tKg").textContent = fmtKg(s.kg);
+  $("tAmount").textContent = `${fmtF(s.amount)} FCFA`;
+}
+
+$("keypad").addEventListener("click", (e) => {
+  const k = e.target.closest("button")?.dataset.k;
+  if (!k) return;
+  let next = kgStr;
+  if (k === "back") next = next.slice(0, -1);
+  else if (k === ",") { if (!next.includes(",")) next = (next || "0") + ","; }
+  else {
+    if (next === "0") next = "";
+    const dec = next.split(",")[1];
+    if (dec !== undefined && dec.length >= 2) return;      // 2 décimales max
+    next += k;
+  }
+  if (parseKg(next) > MAX_KG) return;
+  kgStr = next;
+  step = "input"; // toute modification oblige à revalider le total
+  renderSale();
+});
+
+$("validateBtn").addEventListener("click", () => {
+  const kg = kgValue();
+  if (!(kg > 0)) return;
+  if (step === "input") { step = "confirm"; renderSale(); return; }
+  // 2e appui : enregistrement
+  const now = new Date();
+  const price = db.settings.price;
+  const sale = {
+    id: now.getTime().toString(36) + Math.random().toString(36).slice(2, 6),
+    no: db.nextNo++, ts: now.toISOString(), day: dayKey(now),
+    kg, price, total: totalOf(kg, price), edits: [], void: false,
+  };
+  db.sales.push(sale); save();
+  kgStr = ""; step = "input"; renderSale();
+  toast(`✔ Vente enregistrée à ${hhmm(now)} — ${fmtF(sale.total)} FCFA`);
+  if (navigator.vibrate) navigator.vibrate(60);
+});
+
+$("cancelBtn").addEventListener("click", () => { step = "input"; renderSale(); });
+
+// ---------- Journal ----------
+const salesOfDay = (day) => db.sales.filter((s) => s.day === day);
+function summary(list) {
+  const ok = list.filter((s) => !s.void);
+  return {
+    count: ok.length,
+    kg: round2(ok.reduce((a, s) => a + s.kg, 0)),
+    amount: ok.reduce((a, s) => a + s.total, 0),
+  };
+}
+
+function renderLog() {
+  if (!$("logDate").value) $("logDate").value = dayKey(new Date());
+  const list = salesOfDay($("logDate").value);
+  const s = summary(list);
+  $("sCount").textContent = s.count;
+  $("sKg").textContent = fmtKg(s.kg);
+  $("sAmount").textContent = fmtF(s.amount);
+  const box = $("saleList");
+  if (!list.length) { box.innerHTML = '<div class="empty">Aucune vente ce jour-là.</div>'; return; }
+  box.innerHTML = "";
+  list.slice().reverse().forEach((sale, i) => {
+    const el = document.createElement("div");
+    el.className = "sale" + (sale.void ? " void" : "");
+    const t = hhmm(new Date(sale.ts));
+    let tags = "";
+    if (sale.edits.some((e) => e.type === "kg")) tags += '<span class="tag fix">corrigée</span>';
+    if (sale.void) tags += '<span class="tag del">annulée</span>';
+    el.innerHTML = `
+      <div class="n">#${list.length - i}</div>
+      <div class="info"><b>${fmtKg(sale.kg)} kg</b>${tags}<small>${t} · ${fmtF(sale.price)} F/kg</small></div>
+      <div class="tot">${fmtF(sale.total)} F</div>
+      <button class="edit-btn">${sale.void ? "Rétablir" : "Corriger"}</button>`;
+    el.querySelector(".edit-btn").addEventListener("click", () => sale.void ? restoreSale(sale) : openEdit(sale, list.length - i));
+    box.appendChild(el);
+  });
+}
+$("logDate").addEventListener("change", renderLog);
+
+// ---------- Correction ----------
+let editing = null;
+function openEdit(sale, n) {
+  editing = sale;
+  $("editTitle").textContent = `Corriger la vente #${n}`;
+  $("editInfo").textContent = `Enregistrée à ${hhmm(new Date(sale.ts))} : ${fmtKg(sale.kg)} kg × ${fmtF(sale.price)} FCFA = ${fmtF(sale.total)} FCFA`;
+  $("editKg").value = fmtKg(sale.kg);
+  editPreview();
+  $("editModal").classList.add("show");
+}
+function editPreview() {
+  const kg = parseKg($("editKg").value);
+  const ok = kg > 0 && kg <= MAX_KG;
+  $("editPreview").textContent = ok ? `Nouveau total : ${fmtF(totalOf(kg, editing.price))} FCFA` : "Entrez une quantité valide.";
+  $("editSave").disabled = !ok || kg === editing.kg;
+}
+$("editKg").addEventListener("input", editPreview);
+const closeEdit = () => { $("editModal").classList.remove("show"); editing = null; };
+$("editClose").addEventListener("click", closeEdit);
+$("editModal").addEventListener("click", (e) => { if (e.target.id === "editModal") closeEdit(); });
+$("editSave").addEventListener("click", () => {
+  const kg = parseKg($("editKg").value);
+  if (!(kg > 0) || kg > MAX_KG) return;
+  editing.edits.push({ type: "kg", at: new Date().toISOString(), from: editing.kg, to: kg });
+  editing.kg = kg; editing.total = totalOf(kg, editing.price);
+  save(); closeEdit(); renderLog(); renderToday();
+  toast("Correction enregistrée");
+});
+$("editVoid").addEventListener("click", () => {
+  if (!confirm("Annuler cette vente ? Elle restera visible, barrée, et ne sera plus comptée.")) return;
+  editing.void = true;
+  editing.edits.push({ type: "void", at: new Date().toISOString() });
+  save(); closeEdit(); renderLog(); renderToday();
+  toast("Vente annulée");
+});
+function restoreSale(sale) {
+  if (!confirm("Rétablir cette vente ?")) return;
+  sale.void = false;
+  sale.edits.push({ type: "restore", at: new Date().toISOString() });
+  save(); renderLog(); renderToday();
+}
+
+// ---------- Rapport WhatsApp ----------
+function buildReport(day) {
+  const list = salesOfDay(day);
+  const s = summary(list);
+  const [y, m, d] = day.split("-").map(Number);
+  const dateTxt = new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const L = [];
+  L.push("*FERME BETTERDIGS — Rapport de vente papayes*");
+  L.push(`Date : ${dateTxt}`);
+  if (db.settings.seller) L.push(`Vendeur : ${db.settings.seller}`);
+  L.push("");
+  L.push(`Nombre de ventes : ${s.count}`);
+  L.push(`Quantité vendue : ${fmtKg(s.kg)} kg`);
+  L.push(`*Montant total : ${fmtF(s.amount)} FCFA*`);
+
+  // Détail par prix (utile si le prix a changé dans la journée)
+  const byPrice = {};
+  list.filter((x) => !x.void).forEach((x) => {
+    const p = (byPrice[x.price] ||= { kg: 0, amount: 0 });
+    p.kg = round2(p.kg + x.kg); p.amount += x.total;
+  });
+  const prices = Object.keys(byPrice);
+  if (prices.length === 1) L.push(`Prix : ${fmtF(+prices[0])} FCFA/kg`);
+  else if (prices.length > 1) {
+    L.push("", "Par prix :");
+    prices.forEach((p) => L.push(`• ${fmtF(+p)} F/kg : ${fmtKg(byPrice[p].kg)} kg = ${fmtF(byPrice[p].amount)} F`));
+  }
+
+  if (list.length) {
+    L.push("", "Détail :");
+    list.forEach((x, i) => {
+      let line = `${i + 1}. ${hhmm(new Date(x.ts))} — ${fmtKg(x.kg)} kg — ${fmtF(x.total)} F`;
+      const fixes = x.edits.filter((e) => e.type === "kg");
+      if (fixes.length) line += ` (corrigé : ${fmtKg(fixes[0].from)} → ${fmtKg(x.kg)} kg)`;
+      if (x.void) line = `~${line}~ ANNULÉE`;
+      L.push(line);
+    });
+  }
+  const voids = list.filter((x) => x.void).length;
+  const fixed = list.filter((x) => !x.void && x.edits.some((e) => e.type === "kg")).length;
+  if (voids || fixed) L.push("", `Corrections : ${fixed} · Annulations : ${voids}`);
+  const now = new Date();
+  L.push("", `_Rapport généré le ${now.toLocaleDateString("fr-FR")} à ${hhmm(now)}_`);
+  return L.join("\n");
+}
+
+$("waBtn").addEventListener("click", () => {
+  const day = $("logDate").value || dayKey(new Date());
+  if (!salesOfDay(day).length) { toast("Aucune vente à envoyer pour ce jour"); return; }
+  const num = (db.settings.wa || "").replace(/\D/g, "");
+  const url = `https://wa.me/${num}?text=${encodeURIComponent(buildReport(day))}`;
+  if (NATIVE) NATIVE.openExternal(url);
+  else window.open(url, "_blank");
+});
+
+// ---------- Export CSV / sauvegarde ----------
+async function download(name, content, type) {
+  if (NATIVE) { NATIVE.saveFile(name, content, type); return; }
+  // iPhone / Android installés : la feuille de partage permet d'enregistrer ou d'envoyer le fichier.
+  try {
+    const file = new File([content], name, { type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return; // partage annulé par l'utilisateur
+  }
+  const blob = new Blob([content], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("csvBtn").addEventListener("click", () => {
+  const day = $("logDate").value || dayKey(new Date());
+  const list = salesOfDay(day);
+  if (!list.length) { toast("Aucune vente ce jour-là"); return; }
+  const rows = [["N°", "Date", "Heure", "Quantité (kg)", "Prix (FCFA/kg)", "Total (FCFA)", "Statut", "Corrections"]];
+  list.forEach((x, i) => {
+    const d = new Date(x.ts);
+    rows.push([
+      i + 1, d.toLocaleDateString("fr-FR"), hhmm(d), String(x.kg).replace(".", ","), x.price, x.total,
+      x.void ? "Annulée" : "Valide",
+      x.edits.filter((e) => e.type === "kg").map((e) => `${String(e.from).replace(".", ",")} -> ${String(e.to).replace(".", ",")} kg`).join(" | "),
+    ]);
+  });
+  const csv = "﻿" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  download(`ventes-papayes-${day}.csv`, csv, "text/csv;charset=utf-8");
+});
+$("backupBtn").addEventListener("click", () => {
+  download(`sauvegarde-papayes-${dayKey(new Date())}.json`, JSON.stringify(db, null, 1), "application/json");
+});
+$("restoreBtn").addEventListener("click", () => $("restoreFile").click());
+$("restoreFile").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d.settings || !Array.isArray(d.sales)) throw new Error();
+    if (!confirm(`Remplacer les données de ce téléphone par la sauvegarde (${d.sales.length} ventes) ?`)) return;
+    db = d; db.nextNo ||= d.sales.length + 1; save(); applySettings(); fillSettings(); renderSale();
+    toast("Sauvegarde restaurée");
+  } catch { toast("Fichier de sauvegarde invalide"); }
+});
+
+// ---------- Réglages ----------
+let pendingTheme = db.settings.theme;
+function fillSettings() {
+  $("setPrice").value = db.settings.price;
+  $("setSeller").value = db.settings.seller;
+  $("setWa").value = db.settings.wa;
+  pendingTheme = db.settings.theme;
+  markTheme();
+}
+function markTheme() {
+  document.querySelectorAll("#themeSeg button").forEach((b) => b.classList.toggle("on", b.dataset.theme === pendingTheme));
+}
+document.querySelectorAll("#themeSeg button").forEach((b) => b.addEventListener("click", () => {
+  pendingTheme = b.dataset.theme; markTheme();
+  document.documentElement.dataset.theme = pendingTheme; // aperçu immédiat
+}));
+$("saveSettings").addEventListener("click", () => {
+  const price = parseInt($("setPrice").value.replace(/\D/g, ""), 10);
+  if (!(price > 0)) { toast("Entrez un prix valide"); $("setPrice").focus(); return; }
+  const changed = price !== db.settings.price;
+  db.settings.price = price;
+  db.settings.theme = pendingTheme;
+  db.settings.seller = $("setSeller").value.trim();
+  db.settings.wa = $("setWa").value.trim();
+  save(); applySettings();
+  step = "input"; renderSale();
+  toast(changed ? `Prix enregistré : ${fmtF(price)} FCFA/kg` : "Réglages enregistrés");
+  showView("v-sale");
+});
+
+// ---------- Démarrage ----------
+applySettings();
+renderSale();
+// Bouton retour Android : ferme la fenêtre de correction, puis revient à l'écran Vente.
+window.papayesBack = () => {
+  if ($("editModal").classList.contains("show")) { closeEdit(); return true; }
+  if (!$("v-sale").classList.contains("active")) { showView("v-sale"); return true; }
+  return false;
+};
+if (!NATIVE && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
