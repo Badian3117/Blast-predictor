@@ -8,6 +8,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Papayes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   :root {
     --green: #005C34; --green-2: #0B7A47; --gold: #F5B301; --red: #C0392B;
@@ -238,6 +242,7 @@
 "use strict";
 const STORE = "betterdigs-papayes-v1";
 const MAX_KG = 999.99;
+const NATIVE = window.PapayesAndroid || null; // présent dans l'application Android
 
 // ---------- Stockage ----------
 function load() {
@@ -493,11 +498,23 @@ $("waBtn").addEventListener("click", () => {
   if (!salesOfDay(day).length) { toast("Aucune vente à envoyer pour ce jour"); return; }
   const num = (db.settings.wa || "").replace(/\D/g, "");
   const url = `https://wa.me/${num}?text=${encodeURIComponent(buildReport(day))}`;
-  window.open(url, "_blank");
+  if (NATIVE) NATIVE.openExternal(url);
+  else window.open(url, "_blank");
 });
 
 // ---------- Export CSV / sauvegarde ----------
-function download(name, content, type) {
+async function download(name, content, type) {
+  if (NATIVE) { NATIVE.saveFile(name, content, type); return; }
+  // iPhone / Android installés : la feuille de partage permet d'enregistrer ou d'envoyer le fichier.
+  try {
+    const file = new File([content], name, { type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return; // partage annulé par l'utilisateur
+  }
   const blob = new Blob([content], { type });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = name;
@@ -569,7 +586,13 @@ $("saveSettings").addEventListener("click", () => {
 // ---------- Démarrage ----------
 applySettings();
 renderSale();
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+// Bouton retour Android : ferme la fenêtre de correction, puis revient à l'écran Vente.
+window.papayesBack = () => {
+  if ($("editModal").classList.contains("show")) { closeEdit(); return true; }
+  if (!$("v-sale").classList.contains("active")) { showView("v-sale"); return true; }
+  return false;
+};
+if (!NATIVE && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
