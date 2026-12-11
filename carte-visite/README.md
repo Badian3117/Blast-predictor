@@ -5,7 +5,7 @@ Format fini **85 × 55 mm**, fond perdu **3 mm** (fichier 91 × 61 mm). Texte à
 | Fichier | Usage |
 |---|---|
 | `carte-visite-betterdigs-impression.pdf` | **À envoyer à l'imprimeur** (2 pages : recto, verso ; polices incorporées, logo et QR vectoriels) |
-| `recto.png`, `verso.png` | Aperçus 600 dpi au format fini (WhatsApp, validation) |
+| `recto.png`, `verso.png`, `recto.jpg`, `verso.jpg` | Images 600 dpi au format fini (WhatsApp, réseaux sociaux, validation) |
 | `logo-betterdigs-couleur.svg`, `logo-betterdigs-blanc.svg` | Logo vectorisé (fond clair / fond foncé) |
 | `carte.html`, `build.py`, `render.js` | Sources : `python3 build.py && node render.js` régénère tout |
 | `vectoriser_logo.py` | Vectorisation du logo à partir de l'image fournie |
