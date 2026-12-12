@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIYA — Guide de production du jus de papaye et plan de lancement · Ferme Betterdigs</title>
+<style>
+@font-face { font-family: Montserrat; font-weight: 500; src: url(fonts/montserrat-latin-500-normal.woff2); }
+@font-face { font-family: Montserrat; font-weight: 600; src: url(fonts/montserrat-latin-600-normal.woff2); }
+@font-face { font-family: Montserrat; font-weight: 700; src: url(fonts/montserrat-latin-700-normal.woff2); }
+@font-face { font-family: Montserrat; font-weight: 800; src: url(fonts/montserrat-latin-800-normal.woff2); }
+@font-face { font-family: Montserrat; font-weight: 900; src: url(fonts/montserrat-latin-900-normal.woff2); }
+@page { size: A4; margin: 15mm 14mm 16mm; }
+:root { --green: #0B5C4A; --green-dk: #08463A; --gold: #F5B800; --orange: #F26B1D; --cream: #FFF6E0; --ink: #1D2A25; --muted: #5E6B63; --line: #E3DED0; --red: #B3261E; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Montserrat, system-ui, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.55; background: #fff; }
+main { max-width: 820px; margin: 0 auto; padding: 0 18px 40px; }
+h1, h2, h3 { color: var(--green); line-height: 1.2; }
+h2 { font-size: 19pt; font-weight: 900; margin: 0 0 4px; }
+h2 .num { color: var(--orange); margin-right: 8px; }
+h3 { font-size: 12.5pt; font-weight: 800; margin: 20px 0 6px; }
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0; padding-left: 20px; } li { margin: 3px 0; }
+.lead { font-size: 11.5pt; color: var(--muted); margin-bottom: 14px; }
+.part { break-before: page; padding-top: 6px; }
+.kicker { font-size: 8.5pt; font-weight: 800; letter-spacing: .22em; color: var(--orange); text-transform: uppercase; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 9.6pt; break-inside: avoid; }
+th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--green); color: #fff; font-weight: 700; font-size: 9pt; }
+tr:nth-child(even) td { background: #FBF8F0; }
+td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.total td { font-weight: 800; background: var(--cream) !important; border-top: 2px solid var(--green); }
+.box { border-radius: 10px; padding: 12px 16px; margin: 12px 0; break-inside: avoid; }
+.box.alert { background: #FDECEA; border-left: 5px solid var(--red); }
+.box.key { background: var(--cream); border-left: 5px solid var(--gold); }
+.box.tip { background: #E8F3EE; border-left: 5px solid var(--green); }
+.box b.t { display: block; color: var(--green); margin-bottom: 2px; }
+.box.alert b.t { color: var(--red); }
+.step { display: grid; grid-template-columns: 44px 1fr; gap: 12px; margin: 14px 0; break-inside: avoid; }
+.step .d { width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 900; font-size: 17pt; display: grid; place-items: center; }
+.step h4 { margin: 2px 0 2px; color: var(--green); font-size: 11.5pt; font-weight: 800; }
+.ccp { display: inline-block; background: var(--red); color: #fff; font-size: 7.5pt; font-weight: 800; letter-spacing: .08em; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; break-inside: avoid; background: #fff; }
+.card h4 { margin: 0 0 4px; color: var(--green); font-size: 11pt; }
+.pick { border: 2px solid var(--orange); background: #FFF3EA; }
+.pick .badge { display: inline-block; background: var(--orange); color: #fff; font-size: 7.5pt; font-weight: 800; border-radius: 20px; padding: 1px 8px; letter-spacing: .06em; margin-bottom: 4px; }
+.check li { list-style: none; position: relative; padding-left: 4px; }
+.check li::before { content: "☐"; position: absolute; left: -18px; color: var(--green); font-weight: 900; }
+.muted { color: var(--muted); font-size: 9pt; }
+.cover { min-height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 26px 0 10px; }
+.cover .top { display: flex; justify-content: space-between; align-items: center; }
+.cover h1 { font-size: 30pt; font-weight: 900; margin: 18px 0 8px; line-height: 1.08; }
+.cover h1 span { color: var(--orange); }
+.cover .bottles { background: var(--cream); border-radius: 18px; padding: 22px 10px 14px; margin: 18px 0; }
+.toc { columns: 2; font-size: 10pt; margin: 0; padding-left: 18px; }
+.quote { font-size: 15pt; font-weight: 900; color: var(--green); text-align: center; margin: 10px 0; }
+.quote span { color: var(--orange); }
+.timeline { border-left: 3px solid var(--gold); margin: 10px 0 10px 8px; padding-left: 18px; }
+.timeline .ph { position: relative; margin-bottom: 14px; break-inside: avoid; }
+.timeline .ph::before { content: ""; position: absolute; left: -26px; top: 4px; width: 13px; height: 13px; border-radius: 50%; background: var(--orange); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--orange); }
+.timeline .ph b.w { color: var(--orange); font-size: 9pt; letter-spacing: .06em; }
+.msg { background: #DCF8C6; border-radius: 10px 10px 10px 2px; padding: 10px 12px; font-size: 9.8pt; margin: 8px 0; break-inside: avoid; }
+footer.doc { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 10px; color: var(--muted); font-size: 8.6pt; }
+@media print { main { padding: 0; max-width: none; } a { color: inherit; text-decoration: none; }
+  .bottles > div { zoom: .78; flex-wrap: nowrap !important; }
+  .cover { min-height: 0; } .cover .bottles > div { zoom: .66; } .cover .bottles { padding: 14px 8px 8px; margin: 12px 0; } }
+h3, h4 { break-after: avoid; }
+.bottles { break-inside: avoid; }
+</style>
+<script src="bouteilles.js"></script>
+</head>
+<body>
+<main>
+
+<!-- ======================= COUVERTURE ======================= -->
+<section class="cover">
+  <div>
+    <div class="top"><div id="logo"></div><div class="kicker" style="text-align:right">Ferme Betterdigs<br>Tourela · Bamako</div></div>
+    <h1>Du verger à la bouteille :<br>le jus de papaye <span>DIYA</span></h1>
+    <p class="lead">Guide de production pas à pas et plan complet de lancement commercial, pour transformer les papayes non vendues en un produit rentable.</p>
+    <div class="bottles" id="lineup"></div>
+    <p class="quote">« Le soleil de Tourela, en bouteille. » <span>A ka di !</span></p>
+  </div>
+  <div>
+    <ol class="toc">
+      <li>Pourquoi le jus, et à quelles conditions</li>
+      <li>Matériel et local</li>
+      <li>Les 3 règles de sécurité non négociables</li>
+      <li>Production pas à pas (10 étapes)</li>
+      <li>Recettes pour 10 litres</li>
+      <li>Coûts, prix et marges</li>
+      <li>Nom, slogan et identité</li>
+      <li>Bouteilles et étiquettes</li>
+      <li>Prérequis pour vendre</li>
+      <li>Plan de lancement en 4 phases</li>
+      <li>Messages prêts à l'emploi</li>
+      <li>Indicateurs, budget et risques</li>
+    </ol>
+    <p class="muted" style="margin-top:12px">Document de travail — décembre 2026. Les prix sont des estimations à confirmer auprès de vos fournisseurs à Bamako ; les démarches réglementaires sont à confirmer auprès de l'ANSSA et du Laboratoire National de la Santé.</p>
+  </div>
+</section>
+
+<!-- ======================= 1. POURQUOI ======================= -->
+<section class="part">
+  <div class="kicker">Partie 1 · Stratégie</div>
+  <h2><span class="num">1</span>Pourquoi le jus, et à quelles conditions</h2>
+  <p class="lead">Une papaye mûre invendue perd sa valeur en 3 à 5 jours. Transformée en jus pasteurisé, elle se garde plusieurs mois et se vend plus cher au kilo.</p>
+
+  <div class="grid2">
+    <div class="card"><h4>Ce que le jus vous apporte</h4>
+      <ul>
+        <li><b>Zéro perte</b> : les fruits mûrs non vendus deviennent un produit stockable.</li>
+        <li><b>Plus de valeur par kilo</b> : 1 kg de papaye (600 F) donne environ 7 bouteilles de 33 cl.</li>
+        <li><b>Nouveaux clients</b> : bureaux, fêtes, hôtels, supermarchés, qui n'achètent pas de fruits entiers.</li>
+        <li><b>Une marque</b> qui fait connaître la ferme et Betterdigs.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Ce que je vous demande d'accepter</h4>
+      <ul>
+        <li><b>Le jus n'est pas une poubelle</b> : seuls des fruits mûrs et sains font un bon jus. Une papaye abîmée ou fermentée gâche tout le lot et votre réputation.</li>
+        <li><b>La papaye est un fruit peu acide</b> : sans acidification, une bouteille fermée peut devenir dangereuse (voir partie 3).</li>
+        <li><b>Il faut un minimum de rigueur</b> : mesures, fiche de lot, hygiène. C'est ce qui sépare un produit vendable d'un risque.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box key"><b class="t">Ma recommandation stratégique : démarrer en deux temps</b>
+    <b>Phase 1 (jus frais, au frais, vendu en 48 h)</b> pour tester les recettes et le marché avec peu d'investissement, pendant que vous obtenez les autorisations.
+    <b>Phase 2 (jus pasteurisé en bouteille de verre, plusieurs mois de conservation)</b> une fois les recettes validées et les analyses faites. C'est cette phase qui absorbe vraiment les surplus.</div>
+
+  <h3>Le produit : un « nectar », pas un pur jus</h3>
+  <p>La papaye ne donne pas de jus clair comme l'orange : sa chair est épaisse. On fabrique donc un <b>nectar</b> : pulpe de papaye mixée (25 à 35 %), eau, un peu de sucre, et un ingrédient acide (citron vert, gingembre + citron, ou bissap). C'est aussi ce que vos clients connaissent déjà avec le bissap et le gingembre.</p>
+</section>
+
+<!-- ======================= 2. MATÉRIEL ======================= -->
+<section class="part">
+  <div class="kicker">Partie 2 · Production</div>
+  <h2><span class="num">2</span>Matériel et local</h2>
+  <p class="lead">Pour démarrer à l'échelle artisanale : 50 à 150 bouteilles par jour, avec une seule marmite de 50 litres.</p>
+
+  <table>
+    <tr><th>Équipement</th><th>Usage</th><th class="n">Estimation (FCFA)</th></tr>
+    <tr><td>Marmite inox 50 L + brûleur gaz</td><td>Chauffer, pasteuriser</td><td class="n">60 000 – 120 000</td></tr>
+    <tr><td>Mixeur professionnel 2–4 L (ou moulin à fruits)</td><td>Réduire la pulpe en purée</td><td class="n">80 000 – 200 000</td></tr>
+    <tr><td>Tamis inox fin (0,5–1 mm) + passoires</td><td>Retirer fibres et morceaux</td><td class="n">10 000 – 25 000</td></tr>
+    <tr><td><b>Thermomètre de cuisine numérique</b> (sonde)</td><td>Contrôler 85–90 °C</td><td class="n">5 000 – 15 000</td></tr>
+    <tr><td><b>pH-mètre de poche</b> + solutions d'étalonnage (ou bandelettes pH 2,5–4,5)</td><td>Vérifier pH ≤ 4,0</td><td class="n">15 000 – 40 000</td></tr>
+    <tr><td><b>Réfractomètre</b> 0–32 °Brix</td><td>Mesurer le sucre</td><td class="n">15 000 – 30 000</td></tr>
+    <tr><td>Balance 0–30 kg + petite balance 1 g</td><td>Peser fruits, sucre, acide</td><td class="n">15 000 – 35 000</td></tr>
+    <tr><td>Bassines alimentaires, couteaux inox, planches, louches, entonnoir inox</td><td>Préparation et remplissage</td><td class="n">25 000 – 50 000</td></tr>
+    <tr><td>Réfrigérateur ou congélateur coffre</td><td>Jus frais (phase 1), échantillons</td><td class="n">150 000 – 300 000</td></tr>
+    <tr><td>Tenues : blouses, charlottes, gants, tabliers</td><td>Hygiène</td><td class="n">15 000 – 30 000</td></tr>
+    <tr class="total"><td colspan="2">Total pour démarrer</td><td class="n">≈ 390 000 – 845 000</td></tr>
+  </table>
+
+  <h3>Le local</h3>
+  <ul>
+    <li>Une pièce réservée au jus, <b>murs et sol lavables</b> (carrelage ou peinture lavable), moustiquaires aux fenêtres, pas d'animaux.</li>
+    <li><b>Eau potable</b> (réseau ou forage analysé) pour le lavage final et la recette. L'eau du forage doit être analysée au moins une fois.</li>
+    <li>Un circuit en « marche en avant » : zone sale (réception, lavage des fruits) → zone propre (découpe, cuisson, remplissage) → stockage. Le jus fini ne repasse jamais par la zone sale.</li>
+    <li>Un poste de lavage des mains avec savon à l'entrée de la zone propre.</li>
+  </ul>
+  <div class="box tip"><b class="t">Atout Betterdigs</b>Vous faites de la plomberie et du solaire : vous pouvez équiper vous-mêmes le local (eau, évacuation, éclairage, réfrigérateur solaire). C'est un avantage de coût réel sur vos concurrents.</div>
+</section>
+
+<!-- ======================= 3. SÉCURITÉ ======================= -->
+<section class="part">
+  <h2><span class="num">3</span>Les 3 règles de sécurité non négociables</h2>
+  <p class="lead">Ces trois points sont des <b>points critiques</b> (marqués <span class="ccp">CCP</span> dans les étapes). Si l'un n'est pas respecté, le lot ne se vend pas.</p>
+
+  <div class="box alert"><b class="t">Règle 1 — Acidifier : pH ≤ 4,0 avant de mettre en bouteille</b>
+    La papaye a un pH naturel d'environ 5 à 5,5 : c'est un fruit <b>peu acide</b>. Dans une bouteille fermée, un jus peu acide peut permettre le développement de la toxine botulique, invisible et mortelle, même après chauffage à 90 °C. <b>Au-dessous de pH 4,6 ce risque disparaît ; visez 3,8 à 4,0 pour garder une marge.</b> On acidifie avec du jus de citron vert, de l'acide citrique alimentaire (E330) ou du bissap. On mesure le pH <b>de chaque lot</b>, et on le note.</div>
+
+  <div class="box alert"><b class="t">Règle 2 — Chauffer : 85 à 90 °C pendant 2 minutes, puis remplir à chaud</b>
+    Cette pasteurisation détruit les levures et les moisissures, et bloque les enzymes de la papaye qui donnent un mauvais goût et font « prendre en gelée » le jus. Contrôlez au thermomètre, pas à l'œil.</div>
+
+  <div class="box alert"><b class="t">Règle 3 — Propreté : bouteilles stérilisées, eau potable, mains et outils propres</b>
+    Bouteilles et capsules bouillies 10 minutes (ou rincées à l'eau chlorée puis à l'eau potable bouillie), remplies encore chaudes, fermées immédiatement.</div>
+</section>
+
+<!-- ======================= 4. ÉTAPES ======================= -->
+<section class="part">
+  <h2><span class="num">4</span>Production pas à pas</h2>
+  <p class="lead">Exemple pour un lot de 10 litres, soit 30 bouteilles de 33 cl. Pour 50 litres, multipliez tout par 5.</p>
+
+  <div class="step"><div class="d">1</div><div><h4>Choisir les fruits</h4>
+    <p>Papayes <b>mûres</b> (peau jaune-orangée sur au moins la moitié, chair qui cède sous le doigt), <b>saines</b>, sans moisissure ni odeur de fermentation. Coupez et jetez les parties abîmées ; jetez le fruit entier s'il sent l'alcool ou le vinaigre. Pour 10 L, prévoyez environ <b>4,5 kg de fruits</b>.</p></div></div>
+
+  <div class="step"><div class="d">2</div><div><h4>Laver et désinfecter</h4>
+    <p>Brossez les fruits à l'eau, puis trempez-les <b>2 minutes</b> dans de l'eau chlorée : environ <b>2 cuillères à soupe d'eau de Javel à 12° pour 10 L d'eau</b> (≈ 100 mg/L de chlore ; vérifiez le degré sur le flacon). Rincez à l'eau potable.</p></div></div>
+
+  <div class="step"><div class="d">3</div><div><h4>Éplucher, épépiner, couper</h4>
+    <p>Sur une planche propre, dans la zone propre : épluchez finement, ouvrez en deux, <b>retirez toutes les graines</b> et la membrane blanche autour (elles donnent un goût amer et poivré). Coupez en cubes. Rendement : environ <b>70 % de chair</b> (4,5 kg de fruits → 3 kg de pulpe).</p></div></div>
+
+  <div class="step"><div class="d">4</div><div><h4>Mixer immédiatement avec l'eau et l'acide</h4>
+    <p>Mixez la pulpe avec une partie de l'eau de la recette <b>et le citron (ou l'acide citrique) tout de suite</b>. L'acide protège la couleur et le goût ; attendre fait apparaître une odeur désagréable typique de la papaye écrasée.</p></div></div>
+
+  <div class="step"><div class="d">5</div><div><h4>Tamiser</h4>
+    <p>Passez au tamis fin pour enlever fibres et morceaux. Une texture lisse est indispensable pour une boisson agréable et pour un remplissage propre.</p></div></div>
+
+  <div class="step"><div class="d">6</div><div><h4>Ajuster : sucre, goût, acidité <span class="ccp">CCP</span></h4>
+    <p>Ajoutez le reste de l'eau, le sucre et les arômes (gingembre, bissap). Mesurez :</p>
+    <ul><li><b>Sucre : 12 à 14 °Brix</b> au réfractomètre (goût agréable sans être écœurant) ;</li>
+    <li><b>pH : 3,8 à 4,0</b>. Si le pH est trop haut, ajoutez de l'acide citrique par 5 g pour 10 L, mélangez, remesurez.</li></ul></div></div>
+
+  <div class="step"><div class="d">7</div><div><h4>Pasteuriser <span class="ccp">CCP</span></h4>
+    <p>Chauffez en remuant jusqu'à <b>88–90 °C</b> au cœur du liquide, maintenez <b>2 minutes</b>. Ne faites pas bouillir longtemps : le goût de cuit et la couleur brune arrivent vite.</p></div></div>
+
+  <div class="step"><div class="d">8</div><div><h4>Remplir à chaud et fermer <span class="ccp">CCP</span></h4>
+    <p>Remplissez les bouteilles <b>stérilisées et encore chaudes</b> avec le jus à <b>au moins 85 °C</b>, laissez 1 cm vide en haut, fermez immédiatement. <b>Retournez la bouteille 2 à 3 minutes</b> : le jus chaud stérilise la capsule. Avec du verre, ne mettez jamais une bouteille froide en contact avec du jus bouillant (risque d'éclatement) : préchauffez-les.</p></div></div>
+
+  <div class="step"><div class="d">9</div><div><h4>Refroidir, contrôler, étiqueter</h4>
+    <p>Refroidissez progressivement (eau tiède puis fraîche). Contrôlez chaque bouteille : capsule bombée ou qui fuit = bouteille retirée. Séchez, étiquetez avec le <b>numéro de lot</b> et la <b>date limite</b>.</p></div></div>
+
+  <div class="step"><div class="d">10</div><div><h4>Stocker et tracer</h4>
+    <p>Stockez à l'abri du soleil, au plus frais possible (la chaleur de Bamako fait brunir le jus). Remplissez la <b>fiche de lot</b> : date, kg de fruits, °Brix, pH, température et durée de pasteurisation, nombre de bouteilles, nom de l'opérateur. <b>Gardez 3 bouteilles de chaque lot</b> pendant toute sa durée de vie.</p></div></div>
+
+  <div class="box key"><b class="t">Durée de conservation : la prouver avant de l'écrire</b>
+    Avec un pH ≤ 4,0, une pasteurisation correcte et un remplissage à chaud en verre, un nectar se garde en général plusieurs mois. Commencez par <b>3 mois</b> sur l'étiquette. Ouvrez les échantillons gardés à 2, 4, 8 et 12 semaines (goût, odeur, couleur, capsule) et faites analyser un lot par le Laboratoire National de la Santé. Allongez la durée seulement si tout est bon. Une fois ouverte : au réfrigérateur, 3 jours.</div>
+
+  <div class="box tip"><b class="t">Phase 1 — Jus frais (non pasteurisé)</b>
+    Mêmes étapes 1 à 6, sans pasteurisation, en bouteille PET 50 cl. Gardez-le <b>au réfrigérateur (≤ 4 °C)</b> et vendez-le <b>dans les 48 heures</b>, avec la mention « À conserver au frais — à consommer avant le … ». Ne le stockez jamais à température ambiante.</div>
+</section>
+
+<!-- ======================= 5. RECETTES ======================= -->
+<section class="part">
+  <h2><span class="num">5</span>Recettes pour 10 litres</h2>
+  <p class="lead">Trois parfums, tous acidifiés naturellement par un ingrédient que les Maliens aiment déjà. Testez chaque recette en dégustation avant de figer les quantités.</p>
+
+  <div class="grid3">
+    <div class="card pick"><span class="badge">PRODUIT PHARE</span><h4>Papaye–Gingembre</h4>
+      <ul><li>Pulpe de papaye : <b>3 kg</b></li><li>Eau potable : <b>≈ 6 L</b></li><li>Sucre : <b>0,8–1 kg</b></li><li>Gingembre frais râpé : <b>120–150 g</b> (infusé 10 min puis filtré)</li><li>Citron vert : <b>≈ 0,5 L de jus</b> (25 à 30 citrons) ou acide citrique <b>30–40 g</b></li></ul>
+      <p class="muted">Le goût piquant que les Maliens adorent ; c'est le plus facile à vendre.</p></div>
+    <div class="card"><h4>Papaye–Bissap</h4>
+      <ul><li>Pulpe de papaye : <b>3 kg</b></li><li>Infusion de bissap : <b>4 L</b> (150 g de fleurs séchées)</li><li>Eau potable : <b>≈ 2 L</b></li><li>Sucre : <b>1–1,2 kg</b></li><li>Acide citrique : <b>10–20 g</b> si nécessaire (le bissap est déjà acide)</li></ul>
+      <p class="muted">Couleur rouge spectaculaire, très « fête » : idéal pour les mariages et baptêmes.</p></div>
+    <div class="card"><h4>Papaye–Citron vert</h4>
+      <ul><li>Pulpe de papaye : <b>3,5 kg</b></li><li>Eau potable : <b>≈ 5,5 L</b></li><li>Sucre : <b>0,7–0,9 kg</b></li><li>Citron vert : <b>≈ 0,6 L de jus</b>, ou acide citrique 40 g + zeste de 3 citrons</li></ul>
+      <p class="muted">Le plus doux et le plus « fruit » : pour les enfants et les familles.</p></div>
+  </div>
+  <div class="box alert"><b class="t">Les quantités d'acide sont indicatives</b>L'acidité des citrons et de la papaye varie d'un jour à l'autre. <b>Seule la mesure du pH fait foi.</b> Pas de pH-mètre, pas de jus en bouteille fermée.</div>
+</section>
+
+<!-- ======================= 6. COÛTS ======================= -->
+<section class="part">
+  <h2><span class="num">6</span>Coûts, prix et marges</h2>
+  <p class="lead">Estimations pour 10 L (30 bouteilles de 33 cl) de Papaye–Gingembre. <b>À recalculer avec vos prix réels</b> : je n'ai pas de cotation de fournisseurs à Bamako.</p>
+  <table>
+    <tr><th>Poste (lot de 10 L)</th><th class="n">Coût (FCFA)</th></tr>
+    <tr><td>Papayes : 4,5 kg à 600 F (prix de vente au détail ; vos fruits invendus vous coûtent moins)</td><td class="n">2 700</td></tr>
+    <tr><td>Sucre : 1 kg</td><td class="n">750</td></tr>
+    <tr><td>Gingembre 150 g + citrons ou acide citrique</td><td class="n">600</td></tr>
+    <tr><td>Gaz, eau, produits d'hygiène</td><td class="n">600</td></tr>
+    <tr class="total"><td>Ingrédients et énergie, par bouteille de 33 cl</td><td class="n">≈ 155</td></tr>
+  </table>
+  <table>
+    <tr><th>Par bouteille</th><th class="n">Verre 33 cl</th><th class="n">PET 50 cl (frais)</th><th class="n">PET 1 L</th></tr>
+    <tr><td>Contenu (ingrédients + énergie)</td><td class="n">155</td><td class="n">235</td><td class="n">465</td></tr>
+    <tr><td>Bouteille + capsule</td><td class="n">250*</td><td class="n">100</td><td class="n">150</td></tr>
+    <tr><td>Étiquette</td><td class="n">40</td><td class="n">40</td><td class="n">50</td></tr>
+    <tr><td>Main-d'œuvre (≈ 1 personne, 150 bouteilles/jour)</td><td class="n">25</td><td class="n">25</td><td class="n">35</td></tr>
+    <tr class="total"><td>Coût de revient</td><td class="n">≈ 470</td><td class="n">≈ 400</td><td class="n">≈ 700</td></tr>
+    <tr><td><b>Prix de vente conseillé</b></td><td class="n"><b>750</b> (+ consigne 200)</td><td class="n"><b>600</b></td><td class="n"><b>1 250</b></td></tr>
+    <tr><td>Marge brute par bouteille</td><td class="n">≈ 280</td><td class="n">≈ 200</td><td class="n">≈ 550</td></tr>
+  </table>
+  <p class="muted">* Bouteille en verre neuve. Avec la <b>consigne</b> (le client paie 200 F rendus au retour de la bouteille vide), chaque bouteille sert plusieurs fois et son coût réel tombe à environ 60–80 F : la marge du verre devient la meilleure de la gamme.</p>
+  <div class="box key"><b class="t">Ce que cela change pour vos invendus</b>
+    10 kg de papayes invendues, qui ne valaient plus rien au bout de quelques jours, deviennent ≈ 66 bouteilles de 33 cl, soit ≈ 49 500 F de chiffre d'affaires et ≈ 18 000 F de marge brute. Ce calcul compte les fruits à 600 F/kg ; en réalité, pour des invendus, la marge est encore plus élevée.</div>
+  <div class="box tip"><b class="t">Prix : se placer en « premium accessible »</b>
+    Le bissap ou le gingembre en sachet se vend 100 à 250 F ; les jus importés en supermarché coûtent nettement plus de 750 F. DIYA en verre à 750 F se place entre les deux : <b>un vrai produit malien, présentable sur une table de bureau ou de fête</b>, sans le prix d'un import.</div>
+</section>
+
+<!-- ======================= 7. MARQUE ======================= -->
+<section class="part">
+  <div class="kicker">Partie 2 · Plan de campagne</div>
+  <h2><span class="num">7</span>Nom, slogan et identité</h2>
+
+  <h3>Le nom : trois options, une recommandation</h3>
+  <div class="grid3">
+    <div class="card pick"><span class="badge">RECOMMANDÉ</span><h4>DIYA</h4>
+      <p>En bambara, <i>di</i> veut dire « bon, agréable, doux » : « a ka di ! » se dit d'une chose délicieuse. Quatre lettres, faciles à prononcer en bambara comme en français, faciles à retenir et à écrire en grand sur une bouteille.</p></div>
+    <div class="card"><h4>Soleil de Tourela</h4>
+      <p>Met en avant l'origine et la ferme. Plus long, moins percutant sur une petite bouteille, mais très crédible. Peut servir de <b>signature</b> : « DIYA, le soleil de Tourela ».</p></div>
+    <div class="card"><h4>Papa'Yo</h4>
+      <p>Joueur, jeune, mémorisable. Mais trop proche du mot « papaye » pour être protégé comme marque, et moins porteur de sens au Mali.</p></div>
+  </div>
+  <div class="box alert"><b class="t">Deux vérifications avant d'imprimer quoi que ce soit</b>
+    1. <b>Faites tester le nom à 10 personnes bambaraphones</b> de milieux différents : est-ce qu'il sonne bien, sans double sens ? Je suis sûr du sens de « a ka di », moins des nuances régionales. 2. <b>Vérifiez que la marque est libre</b> et déposez-la à l'OAPI (Organisation Africaine de la Propriété Intellectuelle, via le CEMAPI à Bamako) : une marque non déposée peut être copiée.</div>
+
+  <h3>Le slogan</h3>
+  <p class="quote">« Le soleil de Tourela, en bouteille. »</p>
+  <p>Avec une signature courte en bambara, sous le logo : <b style="color:var(--orange)">A ka di !</b> (« c'est bon ! »). Elle se dit, se chante et se crie au marché. Alternatives à tester : « Le bon goût du Mali, sans rien d'artificiel » · « De notre ferme à votre verre ».</p>
+
+  <h3>Le positionnement en une phrase</h3>
+  <div class="box key">Pour les familles et les actifs de Bamako qui veulent une boisson bonne et saine, DIYA est le nectar de papaye de la ferme de Tourela, fait avec des fruits frais du Mali et sans colorant, qui a le goût du vrai fruit, à un prix malien.</div>
+
+  <h3>L'identité visuelle</h3>
+  <div style="display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin:8px 0 6px">
+    <div id="logo2"></div>
+    <div style="display:flex;gap:8px">
+      <div style="text-align:center;font-size:8pt"><div style="width:58px;height:58px;border-radius:10px;background:#0B5C4A"></div>Vert ferme<br>#0B5C4A</div>
+      <div style="text-align:center;font-size:8pt"><div style="width:58px;height:58px;border-radius:10px;background:#F26B1D"></div>Orange papaye<br>#F26B1D</div>
+      <div style="text-align:center;font-size:8pt"><div style="width:58px;height:58px;border-radius:10px;background:#F5B800"></div>Or soleil<br>#F5B800</div>
+      <div style="text-align:center;font-size:8pt"><div style="width:58px;height:58px;border-radius:10px;background:#FFF6E0;border:1px solid #E3DED0"></div>Crème<br>#FFF6E0</div>
+    </div>
+  </div>
+  <p>Le logo reprend <b>la papaye coupée en deux</b> (le visuel le plus appétissant du fruit : chair orange, graines noires), le <b>vert</b> de la ferme et de Betterdigs, et la police Montserrat de votre carte de visite. La marque Betterdigs reste discrète au dos (« Une production de la Ferme Betterdigs ») : DIYA doit vivre comme une marque de boisson, pas comme une entreprise de travaux.</p>
+</section>
+
+<!-- ======================= 8. BOUTEILLES ======================= -->
+<section class="part" style="break-before:auto;padding-top:18px">
+  <h2><span class="num">8</span>Bouteilles et étiquettes</h2>
+  <div class="bottles" id="lineup2" style="background:var(--cream);border-radius:16px;padding:20px 8px 12px;margin:10px 0"></div>
+  <table>
+    <tr><th>Modèle</th><th>Pour quoi</th><th>Pourquoi ce choix</th></tr>
+    <tr><td><b>A · Verre 33 cl</b>, col à capsule métal « twist-off » (38 mm)</td><td>Jus <b>pasteurisé</b> : hôtels, restaurants, supermarchés, bureaux, cadeaux</td><td>Supporte le remplissage à chaud, se garde des mois, image haut de gamme, réutilisable avec la consigne.</td></tr>
+    <tr><td><b>B · PET 50 cl</b>, bouchon vert</td><td>Jus <b>frais</b> (phase 1), vendu au frais en 48 h</td><td>Léger, bon marché, incassable. <b>Attention</b> : le PET standard ne supporte pas le remplissage à chaud (il se déforme au-dessus d'environ 65 °C) ; il est réservé au jus frais.</td></tr>
+    <tr><td><b>C · PET 1 L</b>, bouchon orange</td><td>Familles, fêtes, réunions</td><td>Le meilleur prix au litre ; idéal pour les commandes de baptêmes et de mariages (packs de 10 ou 20).</td></tr>
+  </table>
+
+  <h3>Mentions obligatoires sur l'étiquette</h3>
+  <p>À faire valider par l'ANSSA, qui peut demander des mentions supplémentaires :</p>
+  <ul class="check">
+    <li>Dénomination : « Nectar de papaye au gingembre » (et non « jus pur », puisqu'il y a de l'eau et du sucre)</li>
+    <li>Liste des ingrédients, du plus important au moins important : papaye (30 %), eau, sucre, gingembre, jus de citron vert / acidifiant : acide citrique</li>
+    <li>Volume net : 33 cl</li>
+    <li>« À consommer de préférence avant le : … » et le <b>numéro de lot</b></li>
+    <li>Conditions de conservation : « À conserver à l'abri de la chaleur. Après ouverture, au réfrigérateur, 3 jours. »</li>
+    <li>Nom et adresse du fabricant : Ferme Betterdigs — Betterdigs SARL, Magnambougou, Bamako ; numéro d'autorisation quand vous l'aurez</li>
+    <li>Origine : « Produit du Mali »</li>
+    <li>Code-barres EAN, exigé par la plupart des supermarchés (à obtenir auprès de GS1)</li>
+  </ul>
+  <div class="box alert"><b class="t">Pas de fausse promesse sur l'étiquette</b>
+    Comme la recette contient du sucre ajouté et un acidifiant, n'écrivez pas « 100 % naturel » ni « pur jus ». Écrivez « Sans colorant », « Fait avec des papayes fraîches du Mali », « Sans conservateur » (vrai si vous n'ajoutez que de l'acide citrique et pas de benzoate ni de sorbate). Une seule fausse promesse découverte par un client ou un contrôleur coûte plus cher que tout le reste.</div>
+  <div class="box tip"><b class="t">Fournisseurs</b>
+    Demandez des devis à au moins deux fournisseurs d'emballages de Bamako (bouteilles en verre et PET, capsules) et à une imprimerie pour des étiquettes adhésives résistantes à l'humidité (papier couché + vernis, ou vinyle). Commandez un petit tirage (500 étiquettes par parfum) avant de grosses quantités.</div>
+</section>
+
+<!-- ======================= 9. PRÉREQUIS ======================= -->
+<section class="part">
+  <h2><span class="num">9</span>Prérequis pour vendre</h2>
+  <p class="lead">La liste à cocher avant la première vente en bouteille. <b>Les noms exacts des démarches et leurs coûts sont à confirmer</b> auprès des services concernés : les procédures changent.</p>
+  <h3>Administratif et réglementaire</h3>
+  <ul class="check">
+    <li>Ajouter l'activité « transformation et commercialisation de produits agroalimentaires » au registre du commerce (RCCM) de Betterdigs SARL, ou créer une entité dédiée</li>
+    <li>Demander à l'<b>ANSSA</b> (Agence Nationale de la Sécurité Sanitaire des Aliments) la procédure d'autorisation du produit et de l'unité de production</li>
+    <li>Faire analyser l'eau utilisée et un échantillon de chaque recette par le <b>Laboratoire National de la Santé (LNS)</b> (analyses microbiologiques et physico-chimiques)</li>
+    <li>Certificats médicaux d'aptitude du personnel qui manipule les aliments</li>
+    <li>Dépôt de la marque DIYA à l'OAPI (via le CEMAPI)</li>
+    <li>Codes-barres GS1 si vous visez les supermarchés</li>
+  </ul>
+  <h3>Production</h3>
+  <ul class="check">
+    <li>Local aménagé et nettoyable, eau potable, poste de lavage des mains</li>
+    <li>Thermomètre, pH-mètre et réfractomètre achetés, pH-mètre étalonné</li>
+    <li>Recettes figées par écrit (quantités, °Brix, pH visés)</li>
+    <li>Fiche de lot et cahier de nettoyage en place</li>
+    <li>Essai de conservation lancé (échantillons gardés et ouverts à 2, 4, 8 et 12 semaines)</li>
+  </ul>
+  <h3>Commercial</h3>
+  <ul class="check">
+    <li>Prix fixés : détail, revendeurs (−20 à −25 %), packs</li>
+    <li>Système de consigne des bouteilles en verre (montant, registre des bouteilles rendues)</li>
+    <li>WhatsApp Business avec catalogue DIYA (photos, prix, formats)</li>
+    <li>Glacière ou réfrigérateur pour le jus frais aux points de vente</li>
+    <li>Moyen de livraison (moto avec caisse isotherme)</li>
+    <li>Ajout du jus dans l'application de vente de la ferme, comme nouveau produit (prix à l'unité)</li>
+  </ul>
+</section>
+
+<!-- ======================= 10. LANCEMENT ======================= -->
+<section class="part">
+  <h2><span class="num">10</span>Plan de lancement en 4 phases</h2>
+  <div class="timeline">
+    <div class="ph"><b class="w">PHASE 0 · SEMAINES 1 À 4 — PRÉPARER</b>
+      <ul><li>Acheter le matériel de mesure, aménager le local, figer les 3 recettes.</li>
+      <li><b>Tests de dégustation</b> : 3 sessions de 20 personnes (clients de papayes, voisins, employés de Betterdigs). Notez de 1 à 5 : goût, sucre, piquant, couleur, prix acceptable. Gardez les 2 meilleures recettes.</li>
+      <li>Lancer les démarches ANSSA et LNS, et le dépôt de marque.</li>
+      <li>Faire tester le nom DIYA, puis imprimer les premières étiquettes.</li></ul></div>
+    <div class="ph"><b class="w">PHASE 1 · SEMAINES 5 À 8 — VENDRE LE JUS FRAIS</b>
+      <ul><li>Jus frais en PET 50 cl, <b>uniquement sur commande WhatsApp</b> la veille, livré au frais le lendemain : aucune perte.</li>
+      <li>Cibles : <b>bureaux</b> (pack de 6 livré le lundi et le jeudi), clients de papayes, entourage.</li>
+      <li>Au point de vente des papayes : un gobelet offert pour chaque achat de plus de 3 kg. C'est la dégustation la moins chère possible.</li>
+      <li>Objectif : <b>150 bouteilles par semaine</b> et au moins 30 % de clients qui recommandent.</li></ul></div>
+    <div class="ph"><b class="w">PHASE 2 · MOIS 3 À 4 — LANCER LA BOUTEILLE EN VERRE</b>
+      <ul><li>Dès que les analyses et l'autorisation sont obtenues : production pasteurisée en verre 33 cl. C'est ici que les invendus de papayes sont absorbés.</li>
+      <li>5 premiers revendeurs : boutiques de quartier haut de gamme, stations-service, pharmacies-parapharmacies, salles de sport, 1 supermarché test.</li>
+      <li>Offre de lancement revendeur : 1 caisse de 24 offerte pour 4 achetées, et la glacière DIYA prêtée.</li></ul></div>
+    <div class="ph"><b class="w">PHASE 3 · MOIS 5 ET PLUS — ÉVÉNEMENTS ET ENTREPRISES</b>
+      <ul><li><b>Pack Fête</b> : 20 bouteilles de 1 L Papaye–Bissap pour les mariages et baptêmes, livrées au frais, avec réduction.</li>
+      <li><b>Abonnement Bureau</b> : livraison hebdomadaire, facture mensuelle.</li>
+      <li>Hôtels et restaurants : DIYA en verre au menu, à la carte du petit-déjeuner.</li></ul></div>
+  </div>
+
+  <h3>Canaux de communication</h3>
+  <table>
+    <tr><th>Canal</th><th>Action</th><th>Fréquence</th></tr>
+    <tr><td><b>Statuts WhatsApp</b></td><td>Photo de la bouteille au frais, la ferme, la préparation, les avis des clients. Vous avez déjà des visuels de statut pour Betterdigs : faites la même chose pour DIYA.</td><td>1 par jour</td></tr>
+    <tr><td><b>WhatsApp Business</b></td><td>Catalogue avec les 3 parfums et 3 formats, message d'accueil automatique, étiquettes « commande », « livré », « à relancer ».</td><td>En continu</td></tr>
+    <tr><td><b>TikTok / Facebook</b></td><td>Vidéos de 15 à 30 s : « de l'arbre à la bouteille », la papaye coupée en deux, la réaction d'un client à la première gorgée. C'est la vidéo qui vend une boisson.</td><td>3 par semaine</td></tr>
+    <tr><td><b>Dégustations</b></td><td>Au point de vente des papayes, devant les bureaux à midi, à la sortie des salles de sport. Un gobelet glacé + le QR code WhatsApp de la carte DIYA.</td><td>2 par semaine</td></tr>
+    <tr><td><b>Bouche-à-oreille</b></td><td>Carte de fidélité : la 10<sup>e</sup> bouteille offerte. Parrainage : 1 bouteille offerte au client qui fait venir un bureau.</td><td>En continu</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 11. MESSAGES ======================= -->
+<section class="part">
+  <h2><span class="num">11</span>Messages prêts à l'emploi</h2>
+  <h3>Lancement (statut + diffusion WhatsApp)</h3>
+  <div class="msg">🥭 <b>DIYA est arrivé !</b><br>Le nectar de papaye de notre ferme de Tourela, fait avec des fruits mûrs cueillis la veille.<br>🫚 Papaye–Gingembre · 🌺 Papaye–Bissap · 🍋 Papaye–Citron vert<br>Commandez aujourd'hui, livré au frais demain 👉 77 19 38 58<br><b>DIYA, le soleil de Tourela en bouteille. A ka di !</b></div>
+  <h3>Message aux bureaux</h3>
+  <div class="msg">Bonjour 👋 Nous sommes la Ferme Betterdigs de Tourela. Nous livrons au frais le <b>Pack Bureau DIYA</b> : 6 bouteilles de nectar de papaye pour vos réunions et votre équipe, deux fois par semaine. Voulez-vous une dégustation gratuite pour votre équipe cette semaine ?</div>
+  <h3>Message aux familles pour les fêtes</h3>
+  <div class="msg">🎉 Baptême, mariage ou fête en vue ? Le <b>Pack Fête DIYA</b> : 20 bouteilles de 1 L de Papaye–Bissap, livrées au frais le jour J. Une boisson malienne, belle et bonne, que vos invités vont adorer. Réservez au moins 3 jours avant 👉 77 19 38 58</div>
+  <h3>Relance d'un client (7 jours après sa commande)</h3>
+  <div class="msg">Bonjour ! Comment avez-vous trouvé DIYA ? 😊 Votre avis nous aide beaucoup. Pour votre prochaine commande, la livraison est offerte cette semaine.</div>
+  <h3>Discours de dégustation (30 secondes)</h3>
+  <div class="box tip">« Goûtez, c'est DIYA, le jus de papaye de notre ferme à Tourela. Des papayes mûres, du gingembre, du citron, c'est tout. Pas de poudre, pas de colorant. A ka di, n'est-ce pas ? La bouteille est à 750 F, et pour les bureaux on livre au frais. Je vous laisse notre numéro WhatsApp ? »</div>
+</section>
+
+<!-- ======================= 12. PILOTAGE ======================= -->
+<section class="part">
+  <h2><span class="num">12</span>Indicateurs, budget et risques</h2>
+  <h3>Les 5 chiffres à suivre chaque semaine</h3>
+  <table>
+    <tr><th>Indicateur</th><th>Pourquoi</th><th>Objectif à 3 mois</th></tr>
+    <tr><td>Bouteilles vendues</td><td>Volume</td><td class="n">400 / semaine</td></tr>
+    <tr><td>Kg de papayes transformées / kg invendus</td><td>Le but premier : zéro perte</td><td class="n">≥ 80 %</td></tr>
+    <tr><td>Taux de réachat (clients qui recommandent dans les 30 jours)</td><td>Le seul vrai signe que le produit plaît</td><td class="n">≥ 40 %</td></tr>
+    <tr><td>Marge brute par bouteille</td><td>Rentabilité</td><td class="n">≥ 250 F</td></tr>
+    <tr><td>Bouteilles en verre rendues (consigne)</td><td>Coût des emballages</td><td class="n">≥ 60 %</td></tr>
+  </table>
+
+  <h3>Budget de lancement (3 premiers mois)</h3>
+  <table>
+    <tr><th>Poste</th><th class="n">FCFA</th></tr>
+    <tr><td>Matériel de production et de mesure (partie 2)</td><td class="n">400 000 – 850 000</td></tr>
+    <tr><td>Analyses de laboratoire, autorisations, dépôt de marque</td><td class="n">à chiffrer auprès de l'ANSSA, du LNS et du CEMAPI</td></tr>
+    <tr><td>Premier stock d'emballages (1 000 bouteilles + capsules + étiquettes)</td><td class="n">300 000 – 400 000</td></tr>
+    <tr><td>Communication : impression d'étiquettes et d'affiches, sponsorisation de publications, dégustations</td><td class="n">100 000 – 200 000</td></tr>
+    <tr><td>2 glacières de dégustation + caisse isotherme pour la moto</td><td class="n">60 000 – 120 000</td></tr>
+  </table>
+
+  <h3>Risques et parades</h3>
+  <table>
+    <tr><th>Risque</th><th>Parade</th></tr>
+    <tr><td>Intoxication ou bouteille qui gonfle</td><td>pH ≤ 4,0 et 85–90 °C, contrôlés et notés à chaque lot ; échantillons gardés ; rappel rapide grâce au numéro de lot.</td></tr>
+    <tr><td>Goût irrégulier d'un lot à l'autre</td><td>Recettes écrites, °Brix et pH mesurés, toujours des fruits au même stade de maturité.</td></tr>
+    <tr><td>Pas assez d'invendus pour produire régulièrement</td><td>C'est une bonne nouvelle : réservez alors une part fixe de la récolte au jus, car les revendeurs veulent un produit disponible tout le temps.</td></tr>
+    <tr><td>Chaleur : jus qui brunit en stock</td><td>Stock à l'ombre, rotation rapide (premier entré, premier sorti), production chaque semaine plutôt qu'en gros lots.</td></tr>
+    <tr><td>Concurrence du bissap ou du gingembre en sachet à 100 F</td><td>Ne pas se battre sur le prix : vendre la qualité, l'origine de la ferme, la belle bouteille et la livraison au frais.</td></tr>
+    <tr><td>Copie du nom ou du produit</td><td>Dépôt de la marque à l'OAPI avant le lancement public.</td></tr>
+  </table>
+
+  <div class="box key"><b class="t">La première chose à faire cette semaine</b>
+    Achetez un pH-mètre et un thermomètre, faites 3 lots de 5 L (un par parfum) et organisez une dégustation avec 20 personnes. En 7 jours, vous saurez quelle recette lancer, à quel prix, et si le marché suit, avant d'avoir investi dans les bouteilles en verre.</div>
+
+  <footer class="doc">DIYA · Ferme Betterdigs, Tourela — Betterdigs SARL, Magnambougou, Bamako · +223 77 19 38 58 · betterdigs19@yahoo.com<br>
+  Ce guide donne des repères techniques et commerciaux ; il ne remplace ni l'avis de l'ANSSA ni les analyses d'un laboratoire agréé.</footer>
+</section>
+
+</main>
+<script>
+  document.getElementById("logo").innerHTML = logoDiya({ size: .62 });
+  document.getElementById("logo2").innerHTML = logoDiya({ size: .8 });
+  document.getElementById("lineup").innerHTML = lineup();
+  document.getElementById("lineup2").innerHTML = lineup();
+</script>
+</body>
+</html>
